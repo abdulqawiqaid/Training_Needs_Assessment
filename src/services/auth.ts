@@ -1,7 +1,10 @@
+import { Capacitor } from '@capacitor/core';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
   signInWithPopup,
+  signInWithCredential,
   GoogleAuthProvider,
   onAuthStateChanged,
   User,
@@ -15,33 +18,25 @@ export const SCOPES = [
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-
 const provider = new GoogleAuthProvider();
 SCOPES.forEach((scope) => provider.addScope(scope));
 provider.setCustomParameters({ prompt: 'select_account' });
 
 let isSigningIn = false;
-// Keep OAuth access token strictly in memory — never localStorage or sessionStorage.
+// OAuth access tokens remain in memory only.
 let cachedAccessToken: string | null = null;
 
 export const initAuth = (
   onAuthSuccess?: (user: User, token: string) => void,
   onAuthFailure?: () => void
-) => {
-  return onAuthStateChanged(auth, async (user: User | null) => {
-    if (user) {
-      if (cachedAccessToken) {
-        if (onAuthSuccess) onAuthSuccess(user, cachedAccessToken);
-      } else if (!isSigningIn) {
-        cachedAccessToken = null;
-        if (onAuthFailure) onAuthFailure();
-      }
-    } else {
-      cachedAccessToken = null;
-      if (onAuthFailure) onAuthFailure();
-    }
-  });
-};
+) => onAuthStateChanged(auth, (user: User | null) => {
+  if (user && cachedAccessToken) {
+    onAuthSuccess?.(user, cachedAccessToken);
+  } else {
+    cachedAccessToken = null;
+    onAuthFailure?.();
+  }
+});
 
 export const googleSignIn = async (): Promise<{
   user: User;
@@ -49,12 +44,27 @@ export const googleSignIn = async (): Promise<{
 } | null> => {
   try {
     isSigningIn = true;
+    if (Capacitor.isNativePlatform()) {
+      // Use the native Google account chooser; Firebase JS SDK retains the web session.
+      const nativeResult = await FirebaseAuthentication.signInWithGoogle({
+        scopes: SCOPES,
+        skipNativeAuth: true,
+      });
+      const accessToken = nativeResult.credential?.accessToken;
+      if (!accessToken) {
+        throw new Error('تعذر الحصول على رمز Google للوصول إلى Google Forms.');
+      }
+      const credential = GoogleAuthProvider.credential(null, accessToken);
+      const result = await signInWithCredential(auth, credential);
+      cachedAccessToken = accessToken;
+      return { user: result.user, accessToken };
+    }
+
     const result = await signInWithPopup(auth, provider);
     const credential = GoogleAuthProvider.credentialFromResult(result);
     if (!credential?.accessToken) {
       throw new Error('تعذر الحصول على رمز الوصول من Google.');
     }
-
     cachedAccessToken = credential.accessToken;
     return { user: result.user, accessToken: cachedAccessToken };
   } finally {
@@ -62,9 +72,7 @@ export const googleSignIn = async (): Promise<{
   }
 };
 
-export const getAccessToken = async (): Promise<string | null> => {
-  return cachedAccessToken;
-};
+export const getAccessToken = async (): Promise<string | null> => cachedAccessToken;
 
 export const clearCachedToken = () => {
   cachedAccessToken = null;
