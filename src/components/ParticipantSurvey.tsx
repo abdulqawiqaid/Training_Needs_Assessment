@@ -80,6 +80,11 @@ export default function ParticipantSurvey() {
       document.getElementById(`question-${missing.name}`)?.scrollIntoView({behavior:'smooth', block:'center'});
       return;
     }
+    const invalidNumber = questions.find(q => q.type === 'integer' && String(answers[q.name] || '').trim() && (!Number.isInteger(Number(answers[q.name])) || (q.min !== undefined && Number(answers[q.name]) < q.min) || (q.max !== undefined && Number(answers[q.name]) > q.max)));
+    if (invalidNumber) {
+      setNotice({kind:'error', text:invalidNumber.constraintMessage || `قيمة غير صحيحة في الحقل: ${invalidNumber.label}`});
+      return;
+    }
     const email = String(answers.email || '').trim();
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setNotice({kind:'error', text:'يرجى إدخال بريد إلكتروني صحيح.'});
@@ -114,8 +119,6 @@ export default function ParticipantSurvey() {
         setNotice({kind:'error', text:'تعذرت المزامنة. يمكنك إعادة المحاولة؛ سيُستخدم رقم الإرسال نفسه لتجنب التكرار.'});
         setBusy(false);
       });
-    } catch (error) {
-      setNotice({kind:'error', text:error instanceof Error ? error.message : 'تعذر إرسال الاستجابة.'});
     } catch (error) {
       setNotice({kind:'error', text:error instanceof Error ? error.message : 'تعذر إنشاء جلسة إرسال. يلزم الاتصال بالإنترنت لأول تسجيل دخول على هذا الجهاز.'});
       setBusy(false);
