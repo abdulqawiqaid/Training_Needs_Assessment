@@ -5,6 +5,7 @@ on:
     branches:
       - feature/android-capacitor-firebase-offline
       - feature/fix-android-google-signin
+      - fix/google-native-id-token
   pull_request:
     branches:
       - main
