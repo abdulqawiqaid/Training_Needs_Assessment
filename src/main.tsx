@@ -1,5 +1,9 @@
-import {createRoot} from 'react-dom/client';
+import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import ParticipantSurvey from './components/ParticipantSurvey';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(<App />);
+const isParticipantRoute = window.location.pathname.replace(/\/+$/, '') === '/participant';
+createRoot(document.getElementById('root')!).render(
+  isParticipantRoute ? <ParticipantSurvey /> : <App />
+);
