@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "271242418731",
+    "project_id": "azal-training-needs-assessment",
+    "storage_bucket": "azal-training-needs-assessment.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:271242418731:android:f68b249a415a134aba686e",
+        "android_client_info": {
+          "package_name": "org.abdulqawiqaid.trainingneedsassessment"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "271242418731-ulknjrh79us8tt7hci6iho6qau0t4u6f.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "org.abdulqawiqaid.trainingneedsassessment",
+            "certificate_hash": "841e977c1ecc04bcd3b77d8b6208817afecf0fd7"
+          }
+        },
+        {
+          "client_id": "271242418731-6utbkt7mpm026so1nimpva3sim0blkdc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAnhL6bfhUVSClaEND7uLziU46-bifk1Ko"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "271242418731-6utbkt7mpm026so1nimpva3sim0blkdc.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
