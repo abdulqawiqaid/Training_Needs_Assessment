@@ -1,4 +1,4 @@
-name: Participant survey checks
+name: Participant survey and Android checks
 
 on:
   push:
@@ -17,13 +17,68 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - name: Install dependencies and refresh lockfile
+        run: bun install
       - name: TypeScript validation
         run: bun run lint
-      - name: Production build
+      - name: Production web build
         run: bun run build
+      - name: Preserve generated lockfile for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-bun-lockfile
+          path: bun.lock
+          if-no-files-found: error
+          retention-days: 7
+
+  android-debug-build:
+    needs: web-validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install dependencies
+        run: bun install
+      - name: Build web assets
+        run: bun run build
+      - name: Generate Android project
+        run: bunx cap add android
+      - name: Sync Capacitor
+        run: bunx cap sync android
+      - name: Build debug APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+      - name: Package generated Android project
+        run: zip -qr android-project.zip android
+      - name: Upload debug APK and native project
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-build
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android-project.zip
+          if-no-files-found: error
+          retention-days: 14
