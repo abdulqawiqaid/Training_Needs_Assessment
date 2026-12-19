@@ -13,6 +13,14 @@ service cloud.firestore {
 
     match /trainingNeedSubmissions/{submissionId} {
       allow create: if isAnonymousParticipant()
+        && request.resource.data.keys().hasAll([
+          'submissionId',
+          'surveyId',
+          'schemaVersion',
+          'answers',
+          'clientCreatedAt',
+          'createdAt'
+        ])
         && request.resource.data.keys().hasOnly([
           'submissionId',
           'surveyId',
