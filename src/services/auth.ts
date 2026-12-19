@@ -50,11 +50,17 @@ export const googleSignIn = async (): Promise<{
         scopes: SCOPES,
         skipNativeAuth: true,
       });
+      const idToken = nativeResult.credential?.idToken;
       const accessToken = nativeResult.credential?.accessToken;
-      if (!accessToken) {
-        throw new Error('تعذر الحصول على رمز Google للوصول إلى Google Forms.');
+      if (!idToken || !accessToken) {
+        throw new Error(
+          'لم يُرجع تسجيل الدخول الأصلي رمزَي ID وAccess المطلوبين. تحقق من إعداد OAuth وبصمة شهادة Android في Firebase.'
+        );
       }
-      const credential = GoogleAuthProvider.credential(null, accessToken);
+
+      // Firebase Authentication requires the Google ID token.
+      // Keep the separate OAuth access token for Google Forms REST API calls.
+      const credential = GoogleAuthProvider.credential(idToken, accessToken);
       const result = await signInWithCredential(auth, credential);
       cachedAccessToken = accessToken;
       return { user: result.user, accessToken };
