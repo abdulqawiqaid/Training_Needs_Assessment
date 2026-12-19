@@ -87,7 +87,7 @@ export default function ParticipantSurvey() {
     }
     setBusy(true);
     setNotice(null);
-    const id = crypto.randomUUID();
+    const id = submissionId || crypto.randomUUID();
     setSubmissionId(id);
     try {
       const credential = auth.currentUser ? null : await signInAnonymously(auth);
@@ -103,15 +103,21 @@ export default function ParticipantSurvey() {
       };
       const write = setDoc(doc(db, 'trainingNeedSubmissions', id), record);
       if (!navigator.onLine) {
-        setNotice({kind:'pending', text:'تم حفظ الاستجابة في قائمة المزامنة المحلية. ستُرسل عند عودة الاتصال.'});
+        setNotice({kind:'pending', text:'تمت إضافة الاستجابة إلى مخزن Firestore المحلي بعد التحقق من جلسة الدخول. ستتم المزامنة عند عودة الاتصال.'});
       } else {
         setNotice({kind:'pending', text:'جارٍ حفظ الاستجابة ومزامنتها...'});
       }
-      void write.then(() => setNotice({kind:'success', text:'تم استلام الاستجابة ومزامنتها بنجاح.'}))
-        .catch(() => setNotice({kind:'error', text:'تعذرت المزامنة حالياً. احتفظ بهذه الصفحة مفتوحة وأعد المحاولة عند توفر الاتصال.'}));
+      void write.then(() => {
+        setNotice({kind:'success', text:'تم استلام الاستجابة ومزامنتها بنجاح.'});
+        setBusy(false);
+      }).catch(() => {
+        setNotice({kind:'error', text:'تعذرت المزامنة. يمكنك إعادة المحاولة؛ سيُستخدم رقم الإرسال نفسه لتجنب التكرار.'});
+        setBusy(false);
+      });
     } catch (error) {
       setNotice({kind:'error', text:error instanceof Error ? error.message : 'تعذر إرسال الاستجابة.'});
-    } finally {
+    } catch (error) {
+      setNotice({kind:'error', text:error instanceof Error ? error.message : 'تعذر إنشاء جلسة إرسال. يلزم الاتصال بالإنترنت لأول تسجيل دخول على هذا الجهاز.'});
       setBusy(false);
     }
   };
@@ -133,7 +139,7 @@ export default function ParticipantSurvey() {
         <p className="mb-2 text-sm text-blue-100">{INITIAL_AZAL_SURVEY_TEMPLATE.hospitalName}</p>
         <h1 className="text-2xl font-bold leading-relaxed">{INITIAL_AZAL_SURVEY_TEMPLATE.title}</h1>
         <p className="mt-3 text-sm leading-7 text-blue-50">{INITIAL_AZAL_SURVEY_TEMPLATE.description}</p>
-        <p className="mt-3 text-xs text-blue-100">الحقول المعلّمة بعلامة * إلزامية. تُحفظ الاستجابة محلياً للمزامنة عند عودة الاتصال.</p>
+        <p className="mt-3 text-xs text-blue-100">الحقول المعلّمة بعلامة * إلزامية. يلزم اتصال بالإنترنت لأول تسجيل دخول على هذا الجهاز. بعد ذلك يمكن حفظ الاستجابات دون اتصال ومزامنتها تلقائياً.</p>
       </header>
       <form onSubmit={submit} className="space-y-5">
         {INITIAL_AZAL_SURVEY_TEMPLATE.sections.map(section => <section key={section.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
