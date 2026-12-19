@@ -69,11 +69,8 @@ jobs:
         run: bun run build
       - name: Generate Android project
         run: bunx cap add android
-      - name: Configure Firebase Android app
-        run: |
-          mkdir -p android/app
-          cp google-services.json android/app/google-services.json
-          grep -q '^rgcfaIncludeGoogle = true$' android/variables.gradle || printf '\next {\n    rgcfaIncludeGoogle = true\n}\n' >> android/variables.gradle
+      - name: Prepare Firebase Android configuration
+        run: bash scripts/prepare-android-firebase.sh
       - name: Sync Capacitor plugins
         run: bunx cap sync android
       - name: Build debug APK
