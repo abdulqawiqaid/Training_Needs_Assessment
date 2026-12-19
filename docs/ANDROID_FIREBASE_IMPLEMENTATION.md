@@ -1,75 +1,31 @@
-# Android + Firebase implementation plan
+# Android Firebase and Google Sign-In implementation
 
-## Current application boundary
-
-The existing React application is the administrator workspace for building Google Forms, linking forms, and reviewing Google Forms responses. Keep that workflow intact.
-
-The Android participant experience must be a separate route/workspace. It must not require the Google Forms administrator OAuth scopes and must not expose administrator response data.
-
-## Capacitor baseline
-
-Use the stable Capacitor 9.2.0 release. It requires Node.js 24+ and Android Studio 2026.1.4 or newer; verify the build environment meets these requirements before installing.
-
-- Capacitor config: `capacitor.config.json`
-- Web build output: `dist` (Vite)
+## Firebase project
+- Project ID: `azal-training-needs-assessment`
 - Android application ID: `org.abdulqawiqaid.trainingneedsassessment`
-- Display name: `Azal Training Needs Assessment`
-- Android URL scheme: HTTPS
+- Firebase Android app ID: `1:271242418731:android:f68b249a415a134aba686e`
+- Firebase Web app ID: `1:271242418731:web:4dd48c1d9ae6aba7ba686e`
 
-The repository currently uses Bun (`bun.lock`). Install matching Capacitor packages together and regenerate the lockfile before building:
+The web SDK configuration is stored in `firebase-applet-config.json`. The Android client configuration is stored in `google-services.json`. These files contain client identifiers and public Firebase client configuration, not service-account credentials. Never add a service-account key or Admin SDK credential to this repository or APK.
 
-```bash
-bun add @capacitor/core@9.2.0 @capacitor/android@9.2.0
-bun add -d @capacitor/cli@9.2.0
-bun run build
-bunx cap add android
-bunx cap sync android
-```
+## Google sign-in
+The Android build uses `@capacitor-firebase/authentication` 9.x with Capacitor 9. The plugin uses native Google sign-in on Android and requests the Google Forms API scopes required by the admin interface. The returned OAuth access token is exchanged with Firebase JS Auth using `signInWithCredential`, preserving the existing JavaScript Firebase session and Google Forms API integration. The token remains in memory only.
 
-Do not hand-edit the generated Android Gradle project. Generate it with the matching Capacitor CLI, then review all generated files and the lockfile.
+The web build continues to use Firebase JS `signInWithPopup`.
 
-## Participant submission data contract
+## Android setup
+1. Enable Google as a sign-in provider in Firebase Authentication.
+2. Confirm the Android package name matches the registered Firebase Android app.
+3. Register the SHA-1 fingerprint for the certificate used to sign the APK. For Google Play distribution, also register the Play App Signing SHA-1 and download a refreshed `google-services.json`.
+4. Generate the Android project with `bunx cap add android`.
+5. Run `bash scripts/prepare-android-firebase.sh` to copy `google-services.json` into `android/app` and enable the Google provider dependency variable.
+6. Run `bunx cap sync android`, then build with `bun run android:debug`.
 
-Use a dedicated Firestore collection named `trainingNeedSubmissions`. Each document should contain:
+The CI workflow performs these steps in order. A successful CI compile does not prove sign-in on a physical device; complete device validation is still required.
 
-- `submissionId`: client-generated UUID used as the document ID for idempotent retries.
-- `surveyId`: stable survey identifier, e.g. `azal-tna-2027`.
-- `schemaVersion`: integer version of the response schema.
-- `answers`: validated answer object based on the approved survey template.
-- `clientCreatedAt`: ISO timestamp generated on the device.
-- `createdAt`: Firestore server timestamp set on successful upload.
-- `status`: client-side queue state only; do not trust it for authorization.
-
-Do not collect or store administrator OAuth access tokens in participant records. Do not include medical-record data or other patient identifiers in this staff training survey.
-
-## Offline-first requirements
-
-1. Validate the complete response before queueing it.
-2. Persist unsent submissions in IndexedDB (web/PWA) or an approved encrypted native store when native storage is introduced.
-3. Use the stable `submissionId` as the Firestore document ID so retries cannot create duplicate submissions.
-4. Keep queued, syncing, synced, and failed states visible to the participant.
-5. Retry transient network failures with bounded backoff; preserve the queued record after failure.
-6. Never silently discard a queued submission.
-7. Test process restart, airplane mode, reconnection, duplicate retry, and partial failure before claiming offline sync is complete.
-
-## Firestore security requirements
-
-- Require Firebase Authentication for writes; anonymous authentication may be used only after explicit product approval and abuse controls are designed.
-- Participants may create only their own submission and must not be able to list or read other submissions.
-- Administrator reads must be enforced by trusted authorization (Firebase custom claims set by a trusted server), not by hiding UI controls or trusting an email string supplied by the client.
-- Validate allowed survey IDs, schema version, field types, payload size, and required fields in Firestore Security Rules and/or a trusted backend.
-- Never ship a service-account key, Admin SDK credential, or privileged API secret in the web bundle or APK.
-- Prepare rules in source control and test them in the Firebase Emulator Suite. Do not deploy rules, enable services, alter Firebase project settings, or create production data without owner approval.
-
-## Administrator dashboard
-
-The existing Google Forms workspace remains available. Add a separate Firestore submissions view only after role-based access is enforced. The dashboard should support filtering, aggregate analysis, and CSV/XLSX export while minimizing exposure of personal contact fields.
-
-## Release gates
-
-- Lockfile is regenerated by Bun and checked in.
-- TypeScript and production build pass.
-- Firestore rules pass emulator tests for participant isolation and administrator access.
-- Offline queue tests pass, including duplicate retry and app restart.
-- Android debug build installs and passes RTL, form validation, and network-state checks.
-- No production Firestore rules deployment, public release, or merge to `main` without explicit owner approval.
+## Security and release constraints
+- OAuth access tokens must remain in memory and must not be written to localStorage, sessionStorage, logs, or analytics.
+- Do not add Firebase Admin SDK keys or service-account credentials to the client.
+- Firestore rules must be tested with the Firebase Emulator before deployment.
+- No Firebase production configuration, Firestore rules, repository visibility, or production release is changed by this implementation.
+- Do not merge or publish the branch without explicit owner approval.
