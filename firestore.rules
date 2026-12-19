@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAnonymousParticipant() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
+    function isAuthorizedAdministrator() {
+      return request.auth != null
+        && request.auth.token.admin == true;
+    }
+
+    match /trainingNeedSubmissions/{submissionId} {
+      allow create: if isAnonymousParticipant()
+        && request.resource.data.keys().hasOnly([
+          'submissionId',
+          'surveyId',
+          'schemaVersion',
+          'answers',
+          'clientCreatedAt',
+          'createdAt'
+        ])
+        && request.resource.data.submissionId == submissionId
+        && request.resource.data.surveyId == 'azal-tna-2027'
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.answers is map
+        && request.resource.data.answers.size() <= 80
+        && request.resource.data.clientCreatedAt is string
+        && request.resource.data.clientCreatedAt.size() <= 40
+        && request.resource.data.createdAt == request.time;
+
+      allow get, list: if isAuthorizedAdministrator();
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
