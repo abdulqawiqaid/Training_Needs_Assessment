@@ -1,11 +1,9 @@
 {
-  "projectId": "gen-lang-client-0703502604",
-  "appId": "1:951585183988:web:a41b6a123a85ea04d1a6a1",
-  "apiKey": "AIzaSyD9xGupwO2iNBii_KCLwPT-MnPuQzTd9tA",
-  "authDomain": "gen-lang-client-0703502604.firebaseapp.com",
-  "storageBucket": "gen-lang-client-0703502604.firebasestorage.app",
-  "messagingSenderId": "951585183988",
-  "measurementId": "",
-  "oAuthClientId": "951585183988-v2jiqnr40v1u8t46dbuvu66n41mhr1on.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
+  "apiKey": "AIzaSyC0peBSCSLn15466Ct7h_y1wYV89KkXHFU",
+  "authDomain": "azal-training-needs-assessment.firebaseapp.com",
+  "projectId": "azal-training-needs-assessment",
+  "storageBucket": "azal-training-needs-assessment.firebasestorage.app",
+  "messagingSenderId": "271242418731",
+  "appId": "1:271242418731:web:4dd48c1d9ae6aba7ba686e",
+  "measurementId": "G-SVCBE06DS2"
 }
