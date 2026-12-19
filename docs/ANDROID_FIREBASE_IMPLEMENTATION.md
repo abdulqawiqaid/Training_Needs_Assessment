@@ -8,6 +8,8 @@ The Android participant experience must be a separate route/workspace. It must n
 
 ## Capacitor baseline
 
+Use the stable Capacitor 9.2.0 release. It requires Node.js 24+ and Android Studio 2026.1.4 or newer; verify the build environment meets these requirements before installing.
+
 - Capacitor config: `capacitor.config.json`
 - Web build output: `dist` (Vite)
 - Android application ID: `org.abdulqawiqaid.trainingneedsassessment`
@@ -17,8 +19,8 @@ The Android participant experience must be a separate route/workspace. It must n
 The repository currently uses Bun (`bun.lock`). Install matching Capacitor packages together and regenerate the lockfile before building:
 
 ```bash
-bun add @capacitor/core@8.5.3 @capacitor/android@8.5.3
-bun add -d @capacitor/cli@8.5.3
+bun add @capacitor/core@9.2.0 @capacitor/android@9.2.0
+bun add -d @capacitor/cli@9.2.0
 bun run build
 bunx cap add android
 bunx cap sync android
