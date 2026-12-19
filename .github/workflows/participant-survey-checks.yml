@@ -69,6 +69,20 @@ jobs:
         run: bun run build
       - name: Generate Android project
         run: bunx cap add android
+      - name: Apply Training Need launcher icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          cp assets/training-need-icon.png android/app/src/main/res/drawable/training_need_icon.png
+          python - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text()
+          content = content.replace('android:icon="@mipmap/ic_launcher"', 'android:icon="@drawable/training_need_icon"')
+          content = content.replace('android:roundIcon="@mipmap/ic_launcher_round"', 'android:roundIcon="@drawable/training_need_icon"')
+          if 'android:icon="@drawable/training_need_icon"' not in content:
+              raise SystemExit("Launcher icon reference was not updated")
+          manifest.write_text(content)
+          PY
       - name: Sync Capacitor
         run: bunx cap sync android
       - name: Build debug APK
