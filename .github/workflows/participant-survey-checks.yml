@@ -68,6 +68,11 @@ jobs:
         run: bun run build
       - name: Generate Android project
         run: bunx cap add android
+      - name: Generate Android launcher icons from the approved app logo
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pil
+          python3 scripts/generate-android-icons.py
       - name: Sync Capacitor
         run: bunx cap sync android
       - name: Build debug APK
