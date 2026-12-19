@@ -1,6 +1,6 @@
 {
   "appId": "org.abdulqawiqaid.trainingneedsassessment",
-  "appName": "Azal Training Needs Assessment",
+  "appName": "Training Need",
   "webDir": "dist",
   "bundledWebRuntime": false,
   "server": {
