@@ -12,6 +12,29 @@ permissions:
   contents: read
 
 jobs:
+  firestore-rules-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install dependencies
+        run: bun install
+      - name: Test Firestore rules in local emulator
+        run: bunx firebase-tools@16.0.1 emulators:exec --only firestore --project demo-azal-training-needs-assessment "bun run test:firestore-rules"
+
   web-validation:
     runs-on: ubuntu-latest
     steps:
