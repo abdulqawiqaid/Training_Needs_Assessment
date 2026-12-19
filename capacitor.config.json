@@ -1,0 +1,9 @@
+{
+  "appId": "org.abdulqawiqaid.trainingneedsassessment",
+  "appName": "Azal Training Needs Assessment",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
