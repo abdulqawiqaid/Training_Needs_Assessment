@@ -68,7 +68,15 @@ export default function ParticipantSurvey() {
   const [notice, setNotice] = useState<{kind:'error'|'success'|'pending'; text:string}|null>(null);
   const [submissionId, setSubmissionId] = useState<string | null>(null);
 
-  const questions = useMemo(() => INITIAL_AZAL_SURVEY_TEMPLATE.sections.flatMap(s => s.questions), []);
+  const questions = useMemo(() => INITIAL_AZAL_SURVEY_TEMPLATE.sections.flatMap(section => section.isRepeatable
+    ? [1, 2].flatMap(slot => section.questions.map(q => ({
+        ...q,
+        name: `${q.name}__${slot}`,
+        label: `${q.label} — البرنامج ${slot}`,
+        required: slot === 1 ? q.required : false,
+        relevant: q.relevant ? { ...q.relevant, field: `${q.relevant.field}__${slot}` } : undefined,
+      })))
+    : section.questions), []);
   const updateAnswer = (name: string, value: AnswerValue) => setAnswers(prev => ({...prev, [name]: value}));
 
   const submit = async (event: React.FormEvent) => {
@@ -149,7 +157,13 @@ export default function ParticipantSurvey() {
           <h2 className="mb-2 text-lg font-bold text-[#0D1B4C]">{section.title}</h2>
           <p className="mb-5 text-sm leading-6 text-slate-500">{section.description}</p>
           <div className="space-y-5">
-            {section.questions.filter(q => isVisible(q, answers)).map(question => <div key={question.name} id={`question-${question.name}`} className="space-y-2">
+            {(section.isRepeatable ? [1, 2].flatMap(slot => section.questions.map(q => ({
+              ...q,
+              name: `${q.name}__${slot}`,
+              label: `${q.label} — البرنامج ${slot}`,
+              required: slot === 1 ? q.required : false,
+              relevant: q.relevant ? { ...q.relevant, field: `${q.relevant.field}__${slot}` } : undefined,
+            }))) : section.questions).filter(q => isVisible(q, answers)).map(question => <div key={question.name} id={`question-${question.name}`} className="space-y-2">
               <label className="block text-sm font-semibold text-slate-800">{question.label}{question.required && <span className="mr-1 text-red-600">*</span>}</label>
               {question.hint && <p className="text-xs leading-5 text-slate-500">{question.hint}</p>}
               <Field question={question} value={answers[question.name] || (question.type === 'select_multiple' ? [] : '')}
