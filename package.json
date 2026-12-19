@@ -10,7 +10,8 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "cap:sync": "cap sync android",
-    "android:debug": "bun run build && cap sync android && cd android && ./gradlew assembleDebug"
+    "android:debug": "bun run build && cap sync android && cd android && ./gradlew assembleDebug",
+    "test:firestore-rules": "node --test tests/firestore.rules.test.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -36,6 +37,7 @@
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
     "@types/express": "^4.17.21",
-    "@capacitor/cli": "9.2.0"
+    "@capacitor/cli": "9.2.0",
+    "@firebase/rules-unit-testing": "6.0.0"
   }
 }
