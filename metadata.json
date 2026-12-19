@@ -1,0 +1,8 @@
+{
+  "name": "استبيان الاحتياجات التدريبية 2027 — مستشفى آزال النموذجي",
+  "description": "منصة احترافية لإعداد ونشر وتحليل استبيان الاحتياجات التدريبية لموظفي مستشفى آزال النموذجي لعام 2027 عبر Google Forms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
